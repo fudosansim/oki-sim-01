@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>沖縄不動産 仕入・再販＆民泊出口シミュレーター（Ver 2.0）</title>
+  <style>
+    /* ==========================================================================
+       1. デザインシステム・変数定義（沖縄オーシャン＆プロフェッショナル・ネイビー）
+       ========================================================================== */
+    :root {
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --navy-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50:  #f8fafc;
+      --white:     #ffffff;
+
+      --ocean-600: #0284c7;
+      --ocean-500: #0ea5e9;
+      --ocean-100: #e0f2fe;
+      --ocean-50:  #f0f9ff;
+
+      --teal-600:  #0d9488;
+      --teal-500:  #14b8a6;
+      --teal-100:  #ccfbf1;
+      --teal-50:   #f0fdfa;
+
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --amber-600:   #d97706;
+      --amber-100:   #fef3c7;
+      --rose-600:    #e11d48;
+      --rose-100:    #ffe4e6;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--slate-50);
+      color: var(--navy-900);
+      line-height: 1.5;
+      font-size: 14px;
+      padding-bottom: 48px;
+    }
+
+    /* ==========================================================================
+       2. ヘッダー＆プリセットバー
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-900) 0%, #0c4a6e 100%);
+      color: var(--white);
+      padding: 14px 16px 12px;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-ver {
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(20, 184, 166, 0.25);
+      border: 1px solid rgba(94, 234, 212, 0.5);
+      color: #ccfbf1;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .preset-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .preset-bar::-webkit-scrollbar { display: none; }
+
+    .preset-label {
+      font-size: 11px;
+      color: #cbd5e1;
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
+    .btn-preset {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-preset:hover, .btn-preset:active {
+      background: var(--ocean-600);
+      border-color: var(--ocean-500);
+    }
+
+    /* ==========================================================================
+       3. 常時表示サマリーバー（Sticky）
+       ========================================================================== */
+    .sticky-summary {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+      padding: 8px 12px;
+    }
+
+    .summary-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .summary-inner {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 8px;
+      }
+    }
+
+    .sum-item {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .sum-label {
+      font-size: 10.5px;
+      color: var(--slate-500);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sum-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy-900);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .sum-val.positive { color: var(--teal-600); }
+    .sum-val.negative { color: var(--rose-600); }
+    .sum-val.ocean    { color: var(--ocean-600); }
+
+    .sum-badge-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .judge-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .judge-go      { background: var(--emerald-100); color: var(--emerald-600); border: 1px solid #a7f3d0; }
+    .judge-caution { background: var(--amber-100);   color: var(--amber-600);   border: 1px solid #fde68a; }
+    .judge-ng      { background: var(--rose-100);    color: var(--rose-600);    border: 1px solid #fecdd3; }
+
+    /* ==========================================================================
+       4. ナビゲーションタブ
+       ========================================================================== */
+    .tab-nav-wrap {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .tab-nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 0 8px;
+    }
+    .tab-nav::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      min-height: 46px;
+      padding: 10px 14px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-500);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--navy-900); }
+    .tab-btn.active {
+      color: var(--ocean-600);
+      border-bottom-color: var(--ocean-600);
+      background: var(--ocean-50);
+    }
+
+    /* ==========================================================================
+       5. メインコンテナ・グリッド・カード
+       ========================================================================== */
+    .main-container {
+      max-width: 1120px;
+      margin: 16px auto 0;
+      padding: 0 12px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease-out; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .grid-2 > .card { margin-bottom: 0; }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--navy-900);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ocean-600);
+      background: var(--ocean-50);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       6. フォーム要素
+       ========================================================================== */
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group:last-child { margin-bottom: 0; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .form-row.stack-sm { grid-template-columns: 1fr; }
+    }
+
+    label.field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-700);
+      margin-bottom: 5px;
+    }
+
+    .label-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--slate-500);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--navy-900);
+      background: var(--white);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--ocean-600);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate-500);
+      pointer-events: none;
+    }
+
+    .has-unit input { padding-right: 44px; }
+    .has-unit-wide input { padding-right: 68px; }
+
+    /* スライダー */
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: var(--slate-200);
+      border-radius: 999px;
+      outline: none;
+      -webkit-appearance: none;
+      margin: 8px 0 4px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ocean-600);
+      border: 2px solid var(--white);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ocean-600);
+    }
+
+    /* セグメント切替ボタン */
+    .segment-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--slate-100);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .segment-btn {
+      min-height: 38px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .segment-btn.active {
+      background: var(--white);
+      color: var(--ocean-600);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* チェックボックスカード */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy-800);
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--teal-600);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       7. 情報ボックス・メトリクス・テーブル
+       ========================================================================== */
+    .info-box {
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin-top: 10px;
+    }
+    .info-ocean { background: var(--ocean-50); border: 1px solid #bae6fd; color: #0c4a6e; }
+    .info-teal  { background: var(--teal-50);  border: 1px solid #99f6e4; color: #134e4a; }
+    .info-amber { background: var(--amber-100); border: 1px solid #fde68a; color: #78350f; }
+    .info-rose  { background: var(--rose-100);  border: 1px solid #fecdd3; color: #881337; }
+    .info-slate { background: var(--slate-100); border: 1px solid var(--slate-200); color: var(--navy-700); }
+
+    .area-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-mini {
+      background: var(--ocean-50);
+      border: 1px solid #bae6fd;
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      text-align: center;
+    }
+    .stat-mini-label { font-size: 10.5px; color: var(--slate-600); font-weight: 600; }
+    .stat-mini-val   { font-size: 14px; font-weight: 800; color: var(--navy-900); margin-top: 2px; }
+
+    /* 比較カード（個人 vs 法人） */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 600px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+
+    .entity-card {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 2px solid var(--slate-200);
+      background: var(--white);
+    }
+    .entity-card.corp {
+      border-color: var(--teal-500);
+      background: linear-gradient(180deg, var(--teal-50) 0%, var(--white) 45%);
+    }
+    .entity-card.indiv {
+      border-color: var(--ocean-500);
+      background: linear-gradient(180deg, var(--ocean-50) 0%, var(--white) 45%);
+    }
+
+    .entity-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .entity-name { font-size: 14px; font-weight: 800; color: var(--navy-900); }
+    .entity-tag  { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .tag-corp    { background: var(--teal-100); color: var(--teal-600); }
+    .tag-indiv   { background: var(--ocean-100); color: var(--ocean-600); }
+
+    .big-profit {
+      font-size: 24px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 8px;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      border-top: 1px dashed var(--slate-200);
+      padding-top: 8px;
+      font-size: 12px;
+    }
+    .kpi-item span { display: block; font-size: 10.5px; color: var(--slate-500); }
+    .kpi-item strong { font-size: 14px; color: var(--navy-900); }
+
+    .indiv-tax-note {
+      margin-top: 10px;
+      padding: 7px 9px;
+      background: var(--amber-100);
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      font-size: 11px;
+      color: #78350f;
+      line-height: 1.45;
+    }
+
+    /* テーブル */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--slate-200);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: var(--white);
+    }
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--slate-100);
+      color: var(--navy-700);
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    tr.row-subtotal td {
+      background: var(--slate-50);
+      font-weight: 800;
+    }
+    tr.row-total td {
+      background: var(--ocean-50);
+      font-weight: 900;
+      color: var(--navy-900);
+      font-size: 13.5px;
+    }
+
+    /* ボタン */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 18px;
+      background: var(--ocean-600);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: #0369a1; }
+
+    .btn-teal {
+      background: var(--teal-600);
+      color: var(--white);
+    }
+    .btn-teal:hover { background: #0f766e; }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      background: var(--white);
+      color: var(--navy-800);
+      border: 1.5px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: var(--slate-100); }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-load { background: var(--ocean-100); color: var(--ocean-600); }
+    .btn-del  { background: var(--rose-100);  color: var(--rose-600); }
+    .btn-del-confirm { background: var(--rose-600); color: var(--white); }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    /* 買主メトリクス */
+    .buyer-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 640px) {
+      .buyer-kpis { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+    .kpi-box.highlight {
+      background: var(--teal-50);
+      border-color: #99f6e4;
+    }
+    .kpi-box-label { font-size: 11px; color: var(--slate-500); font-weight: 600; }
+    .kpi-box-val   { font-size: 17px; font-weight: 800; color: var(--navy-900); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--navy-900);
+      color: var(--white);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .hidden { display: none !important; }
+    .text-pos { color: var(--teal-600) !important; }
+    .text-neg { color: var(--rose-600) !important; }
+    .text-muted { color: var(--slate-500); font-size: 11.5px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .divider { height: 1px; background: var(--slate-200); margin: 14px 0; }
+
+    .disclaimer-footer {
+      max-width: 1120px;
+      margin: 24px auto 0;
+      padding: 0 12px;
+      font-size: 11.5px;
+      color: var(--slate-500);
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       ヘッダー＆ワンタッププリセット
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="app-title">
+          <span>沖縄不動産 仕入・再販＆民泊出口シミュレーター</span>
+          <span class="badge-ver">Ver 2.0 検算済</span>
+        </div>
+      </div>
+      <div class="preset-bar">
+        <span class="preset-label">サンプル読込:</span>
+        <button type="button" class="btn-preset" onclick="loadPreset('chatan')">① 北谷町・築古戸建(通常)</button>
+        <button type="button" class="btn-preset" onclick="loadPreset('naha_auction')">② 那覇市・競売(簡易宿所)</button>
+        <button type="button" class="btn-preset" onclick="loadPreset('motobu_resort')">③ 本部町・リゾート(節税向け)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       常時表示サマリーバー
+       ======================================================================== -->
+  <div class="sticky-summary">
+    <div class="summary-inner">
+      <div class="sum-item">
+        <span class="sum-label">法人 手残り純利益</span>
+        <span id="sumCorpNet" class="sum-val positive">0 万円</span>
+      </div>
+      <div class="sum-item">
+        <span class="sum-label">個人 手残り純利益</span>
+        <span id="sumIndivNet" class="sum-val">0 万円</span>
+      </div>
+      <div class="sum-item">
+        <span class="sum-label" id="sumMaxBuyLabel">逆算仕入上限(粗利20%)</span>
+        <span id="sumMaxBuy" class="sum-val ocean">0 万円</span>
+      </div>
+      <div class="sum-badge-wrap">
+        <div id="sumJudgeBadge" class="judge-badge judge-go">判定中...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       5タブナビゲーション
+       ======================================================================== -->
+  <nav class="tab-nav-wrap" aria-label="シミュレーターメニュー">
+    <div class="tab-nav">
+      <button type="button" class="tab-btn active" data-tab="tab1">① 仕入・エリア</button>
+      <button type="button" class="tab-btn" data-tab="tab2">② 工事・融資・売却</button>
+      <button type="button" class="tab-btn" data-tab="tab3">③ 税務・収支比較</button>
+      <button type="button" class="tab-btn" data-tab="tab4">④ 買主目線・ストレス</button>
+      <button type="button" class="tab-btn" data-tab="tab5">⑤ 保存・比較 (<span id="savedCountBadge">0</span>)</button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       メインコンテンツ
+       ======================================================================== -->
+  <main class="main-container">
+
+    <!-- ======================================================================
+         TAB 1: 仕入・エリア
+         ====================================================================== -->
+    <section id="tab1" class="tab-panel active">
+      <div class="grid-2">
+        <!-- 左カラム：エリア＆物件基本 -->
+        <div class="card">
+          <div class="card-title">
+            <span>物件基本・エリア相場目安（参考値）</span>
+            <span class="card-subtitle">沖縄主要12市町村</span>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="projectName">案件名メモ</label>
+            <input type="text" id="projectName" placeholder="例：北谷町宮城 築古RC戸建">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label" for="municipality">市町村エリア</label>
+              <select id="municipality"></select>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="landTsubo">土地面積</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="landTsubo" inputmode="decimal" step="0.1" min="0" value="50">
+                <span class="input-unit">坪</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="customUnitPrice">
+              <span>想定坪単価（エリア参考値を上書き可）</span>
+              <span class="label-hint" id="areaRefHint">参考値: - 万円/坪</span>
+            </label>
+            <div class="input-wrap has-unit-wide">
+              <input type="number" id="customUnitPrice" inputmode="decimal" step="1" min="0" value="68">
+              <span class="input-unit">万円/坪</span>
+            </div>
+          </div>
+
+          <div class="area-stats">
+            <div class="stat-mini">
+              <div class="stat-mini-label">エリア上昇トレンド目安</div>
+              <div class="stat-mini-val text-pos" id="areaGrowthRate">+0.0%</div>
+            </div>
+            <div class="stat-mini">
+              <div class="stat-mini-label">想定土地相場目安</div>
+              <div class="stat-mini-val" id="areaRefLandPrice">- 万円</div>
+            </div>
+          </div>
+
+          <div class="info-box info-ocean" id="areaNoteBox">
+            エリア特性メモが表示されます。
+          </div>
+        </div>
+
+        <!-- 右カラム：仕入区分・価格設定 -->
+        <div class="card">
+          <div class="card-title">
+            <span>仕入区分・価格設定</span>
+            <span class="card-subtitle" id="purchaseModeBadge">通常売買</span>
+          </div>
+
+          <div class="form-group">
+            <div class="segment-group">
+              <button type="button" class="segment-btn active" id="btnModeNormal" onclick="setPurchaseMode('normal')">通常売買（仲介等）</button>
+              <button type="button" class="segment-btn" id="btnModeAuction" onclick="setPurchaseMode('auction')">競売物件（BIT）</button>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label" for="buyPrice">
+                <span id="buyPriceLabel">物件仕入価格</span>
+              </label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="buyPrice" inputmode="decimal" step="10" min="0" value="3200">
+                <span class="input-unit">万円</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="bldgUseType">取得時の建物用途（取得税）</label>
+              <select id="bldgUseType">
+                <option value="residential">住宅（取得税 3%）</option>
+                <option value="non_residential">非住宅・旅館等（取得税 4%）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">
+              <span>建物比率</span>
+              <span class="slider-val" id="buildingRatioVal">35%</span>
+            </label>
+            <input type="range" id="buildingRatio" min="0" max="90" step="5" value="35">
+            <div class="text-muted" id="buildingAmountHint">土地: 2,080万 / 建物: 1,120万</div>
+          </div>
+
+          <!-- 通常売買ブロック -->
+          <div id="normalBuySection" class="info-box info-slate">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span>仲介手数料（3%+6万+税 自動計算）</span>
+              <strong id="buyBrokerFeeDisp" style="font-size:14px;">112.2 万円</strong>
+            </div>
+            <div class="text-muted mt-2">※売主直取引等で仲介なしの場合は、仕入価格または諸費用メモで調整してください。</div>
+          </div>
+
+          <!-- 競売固有コストブロック -->
+          <div id="auctionBuySection" class="hidden">
+            <div class="info-box info-amber" style="margin-top:0; margin-bottom:10px;">
+              <strong>買受申出保証金（20%目安）: <span id="auctionDepositDisp">0 万円</span></strong><br>
+              仲介手数料は0円ですが、内覧不可・契約不適合責任なしのため下記リスク費用を必ず織り込んでください。
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label" for="auctionEviction">占有者排除・執行費</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="auctionEviction" inputmode="decimal" min="0" value="50">
+                  <span class="input-unit">万円</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="auctionTrash">残置物撤去費（課税）</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="auctionTrash" inputmode="decimal" min="0" value="40">
+                  <span class="input-unit">万円</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label" for="auctionArrears">滞納管理費等（非課税）</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="auctionArrears" inputmode="decimal" min="0" value="0">
+                  <span class="input-unit">万円</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="auctionSupport">競売代行・調査費（課税）</label>
+                <div class="input-wrap has-unit">
+                  <input type="number" id="auctionSupport" inputmode="decimal" min="0" value="30">
+                  <span class="input-unit">万円</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 用途地域と旅館業（簡易宿所）適合チェック -->
+      <div class="card mt-3">
+        <div class="card-title">
+          <span>用途地域・旅館業（簡易宿所 365日営業）適合チェック</span>
+          <span id="zoningStatusBadge" class="entity-tag tag-corp">判定中</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="form-group">
+              <label class="field-label" for="zoningType">用途地域</label>
+              <select id="zoningType">
+                <option value="commercial">商業地域</option>
+                <option value="near_commercial">近隣商業地域</option>
+                <option value="semi_industrial">準工業地域</option>
+                <option value="semi_residential">準住居地域</option>
+                <option value="type2_residential">第2種住居地域</option>
+                <option value="type1_residential">第1種住居地域（3,000㎡以下条件付）</option>
+                <option value="unplanned">都市計画区域外・非線引き（用途無指定）</option>
+                <option value="low_residential">第1種/第2種低層住居専用地域</option>
+                <option value="mid_residential">第1種/第2種中高層住居専用地域</option>
+              </select>
+            </div>
+            <div id="zoningAdviceBox" class="info-box info-teal">
+              適合判定メッセージ
+            </div>
+          </div>
+
+          <div class="check-list">
+            <label class="check-item">
+              <input type="checkbox" id="chkInspection" checked>
+              <span>検査済証あり（または法適合確認・用途変更対応可）</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkRoad" checked>
+              <span>建築基準法上の4m以上接道あり（再建築可）</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkFire" checked>
+              <span>消防設備（自火報・誘導灯等）の設置見込みあり</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: 工事・融資・売却
+         ====================================================================== -->
+    <section id="tab2" class="tab-panel">
+      <div class="grid-2">
+        <!-- 左：工事・バリューアップ -->
+        <div class="card">
+          <div class="card-title">
+            <span>バリューアップ・工事費（沖縄仕様）</span>
+            <span class="card-subtitle" id="totalRenoBadge">合計 0 万円</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label" for="renoBase">基本リノベ・解体・塩害補修</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="renoBase" inputmode="decimal" min="0" value="450">
+                <span class="input-unit">万円</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="renoFire">消防設備工事費</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="renoFire" inputmode="decimal" min="0" value="80">
+                <span class="input-unit">万円</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label" for="renoLicense">旅館業申請・設計費</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="renoLicense" inputmode="decimal" min="0" value="50">
+                <span class="input-unit">万円</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="renoFurniture">家具家電・民泊セットアップ</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="renoFurniture" inputmode="decimal" min="0" value="120">
+                <span class="input-unit">万円</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="form-group">
+            <label class="field-label">
+              <span>建築単価変動スライダー（資材・職人不足）</span>
+              <span class="slider-val" id="costInflationVal">±0%</span>
+            </label>
+            <input type="range" id="costInflation" min="-10" max="40" step="5" value="0">
+            <div style="display:flex; justify-content:space-between;" class="text-muted">
+              <span>-10%</span>
+              <span>基準(0%)</span>
+              <span>+20%</span>
+              <span>+40%</span>
+            </div>
+          </div>
+
+          <div class="info-box info-amber">
+            <strong>沖縄実務ヒント：</strong>RC躯体の塩害爆裂・屋上防水・シロアリ・離島の資材運搬費は見積もりより15〜30%上振れしやすいため、上スライダーで必ず耐久テストを行ってください。
+          </div>
+        </div>
+
+        <!-- 右：融資・保有・売却 -->
+        <div class="card">
+          <div class="card-title">
+            <span>融資・保有期間・売却（出口）設定</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label" for="loanAmount">融資利用額</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="loanAmount" inputmode="decimal" step="50" min="0" value="3000">
+                <span class="input-unit">万円</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="field-label">
+                <span>LTV目安（対仕入額）</span>
+                <span class="slider-val" id="ltvDisplay">0%</span>
+              </label>
+              <input type="range" id="ltvSlider" min="0" max="100" step="5" value="80">
+              <div class="text-muted">逆算仕入上限にもこのLTV比率を連動</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label">
+                <span>融資金利（年利）</span>
+                <span class="slider-val" id="loanRateVal">2.2%</span>
+              </label>
+              <input type="range" id="loanRate" min="0.5" max="5.0" step="0.1" value="2.2">
+            </div>
+            <div class="form-group">
+              <label class="field-label">
+                <span>保有期間（仕入→売却）</span>
+                <span class="slider-val" id="holdMonthsVal">9 ヶ月</span>
+              </label>
+              <input type="range" id="holdMonths" min="3" max="36" step="1" value="9">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="monthlyHoldCost">月間保有コスト（固定資産税日割・光熱・保険等）</label>
+            <div class="input-wrap has-unit-wide">
+              <input type="number" id="monthlyHoldCost" inputmode="decimal" min="0" value="4">
+              <span class="input-unit">万円/月</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label" for="sellPrice">想定売却価格（出口）</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="sellPrice" inputmode="decimal" step="50" min="0" value="5600">
+                <span class="input-unit">万円</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="sellBrokerType">売却時仲介手数料</label>
+              <select id="sellBrokerType">
+                <option value="broker">仲介あり（3%+6万+税）</option>
+                <option value="direct">自社直販（0円）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="sellOtherCost">その他売却諸費用（測量・抹消登記・印紙等）</label>
+            <div class="input-wrap has-unit">
+              <input type="number" id="sellOtherCost" inputmode="decimal" min="0" value="35">
+              <span class="input-unit">万円</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: 税務・収支比較
+         ====================================================================== -->
+    <section id="tab3" class="tab-panel">
+      <!-- 税務条件設定 -->
+      <div class="card">
+        <div class="card-title">
+          <span>税務・消費税・目標利益設定</span>
+          <span class="card-subtitle">インボイス・宅建業者特例対応</span>
+        </div>
+        <div class="grid-2">
+          <div class="form-row stack-sm">
+            <div class="form-group">
+              <label class="field-label" for="selfTaxStatus">自社消費税ステータス</label>
+              <select id="selfTaxStatus">
+                <option value="corp_taxable">法人・課税事業者（インボイス登録）</option>
+                <option value="corp_exempt">法人・免税事業者</option>
+                <option value="indiv_exempt">個人・免税事業者</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="sellerTaxStatus">仕入先の区分・控除要件</label>
+              <select id="sellerTaxStatus">
+                <option value="exempt_or_auction">個人・免税・競売（建物仕入税額控除不可）</option>
+                <option value="takkengyo_special">個人等から仕入（宅建業者特例で控除可）</option>
+                <option value="taxable">課税事業者・法人（インボイスあり・控除可）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row stack-sm">
+            <div class="form-group">
+              <label class="field-label" for="indivHoldType">個人売却時の税率区分</label>
+              <select id="indivHoldType">
+                <option value="short">短期譲渡（所有5年以下: 39.63%）</option>
+                <option value="long">長期譲渡（所有5年超: 20.315%）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="field-label">
+                <span>目標粗利率（逆算用）</span>
+                <span class="slider-val" id="targetMarginVal">20%</span>
+              </label>
+              <input type="range" id="targetMargin" min="10" max="40" step="1" value="20">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 法人 vs 個人 比較カード -->
+      <div class="compare-grid">
+        <div class="entity-card corp">
+          <div class="entity-head">
+            <span class="entity-name">中小法人スキーム</span>
+            <span class="entity-tag tag-corp">800万以下約23% / 超約33%</span>
+          </div>
+          <div class="text-muted">最終手残り純利益（税引後）</div>
+          <div id="cardCorpNet" class="big-profit text-pos">0 万円</div>
+          <div class="kpi-row">
+            <div class="kpi-item">
+              <span>自己資金ROI</span>
+              <strong id="cardCorpRoi">0.0%</strong>
+            </div>
+            <div class="kpi-item">
+              <span>総投資利益率</span>
+              <strong id="cardCorpTotalRoi">0.0%</strong>
+            </div>
+            <div class="kpi-item">
+              <span>法人税等（概算）</span>
+              <strong id="cardCorpTax">0 万円</strong>
+            </div>
+            <div class="kpi-item">
+              <span>必要自己資金目安</span>
+              <strong id="cardOwnCash">0 万円</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="entity-card indiv">
+          <div class="entity-head">
+            <span class="entity-name">個人スキーム</span>
+            <span class="entity-tag tag-indiv" id="indivRateTag">短期譲渡 39.63%</span>
+          </div>
+          <div class="text-muted">最終手残り純利益（税引後）</div>
+          <div id="cardIndivNet" class="big-profit">0 万円</div>
+          <div class="kpi-row">
+            <div class="kpi-item">
+              <span>自己資金ROI</span>
+              <strong id="cardIndivRoi">0.0%</strong>
+            </div>
+            <div class="kpi-item">
+              <span>総投資利益率</span>
+              <strong id="cardIndivTotalRoi">0.0%</strong>
+            </div>
+            <div class="kpi-item">
+              <span>譲渡所得税等（概算）</span>
+              <strong id="cardIndivTax">0 万円</strong>
+            </div>
+            <div class="kpi-item">
+              <span>法人との手残り差額</span>
+              <strong id="cardEntityDiff" class="text-pos">+0 万円</strong>
+            </div>
+          </div>
+          <div class="indiv-tax-note">
+            ※個人で営利目的・反復継続して仕入再販を行う場合、税務上は譲渡所得ではなく<strong>事業所得（総合課税・最高税率約55%）</strong>とみなされる場合があります。
+          </div>
+        </div>
+      </div>
+
+      <!-- 逆算仕入上限ハイライト -->
+      <div class="info-box info-ocean" style="margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <strong>目標粗利率（<span id="revMarginDisp">20</span>%）を確保するための逆算仕入上限価格：</strong>
+          <div class="text-muted">現在の想定売却価格・工事費・諸費用・税務設定・LTV比率連動から逆算</div>
+        </div>
+        <div style="font-size:20px; font-weight:900; color:var(--ocean-600);" id="revMaxBuyDisp">0 万円</div>
+      </div>
+
+      <!-- 詳細収支内訳テーブル -->
+      <div class="card">
+        <div class="card-title">
+          <span>収支・税務詳細内訳（概算シミュレーション）</span>
+          <span class="card-subtitle">単位：万円</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>算出根拠・メモ</th>
+                <th class="num">金額（万円）</th>
+              </tr>
+            </thead>
+            <tbody id="plTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 宅建業法・実務注意喚起 -->
+      <div class="info-box info-rose">
+        <strong>【重要】宅地建物取引業法（反復継続リスク）と事業ルート分岐</strong><br>
+        不特定多数に対して不動産の「仕入れ→再販」を<strong>反復継続</strong>して行う場合、競売物件であっても<strong>宅建業免許</strong>が必須です（無免許営業は3年以下の懲役または300万円以下の罰金）。<br>
+        ・<strong>ルートA（買取再販型）：</strong> 宅建業免許を取得（または宅建業者との共同事業）して短期回転させる。<br>
+        ・<strong>ルートB（バリューアップ運用→収益売却型）：</strong> 1件目の検証段階では、自社でリノベ＋旅館業許可取得＋民泊稼働させて収益実績を作り、一定期間の運用後に「収益不動産」として売却する出口設計も有効です。
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: 買主目線・ストレス
+         ====================================================================== -->
+    <section id="tab4" class="tab-panel">
+      <div class="grid-2">
+        <!-- 買主向け民泊収支 -->
+        <div class="card">
+          <div class="card-title">
+            <span>買主目線：民泊（簡易宿所）収支試算</span>
+            <span class="card-subtitle">購入価格 <span id="buyerPriceBadge">0</span>万円連動</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label" for="buyerAdr">想定ADR（1泊客室単価）</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="buyerAdr" inputmode="decimal" step="1000" min="0" value="32000">
+                <span class="input-unit">円</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="field-label">
+                <span>想定年間稼働率</span>
+                <span class="slider-val" id="buyerOccVal">65%</span>
+              </label>
+              <input type="range" id="buyerOcc" min="20" max="95" step="1" value="65">
+              <div class="text-muted" id="buyerNightsHint">年間約 237 泊稼働</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label" for="buyerMgmtFee">運営代行手数料</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="buyerMgmtFee" inputmode="decimal" min="0" max="50" value="20">
+                <span class="input-unit">%</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="buyerOtaFee">OTA手数料（Airbnb等）</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="buyerOtaFee" inputmode="decimal" min="0" max="30" value="15">
+                <span class="input-unit">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="buyerFixedMonthly">月間固定・清掃・光熱・リネン費</label>
+            <div class="input-wrap has-unit-wide">
+              <input type="number" id="buyerFixedMonthly" inputmode="decimal" min="0" value="12">
+              <span class="input-unit">万円/月</span>
+            </div>
+          </div>
+
+          <div class="buyer-kpis">
+            <div class="kpi-box">
+              <div class="kpi-box-label">年間売上</div>
+              <div class="kpi-box-val" id="bAnnualRev">0 万円</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-box-label">年間運営費</div>
+              <div class="kpi-box-val" id="bAnnualCost">0 万円</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-box-label">表面利回り</div>
+              <div class="kpi-box-val" id="bGrossYield">0.0%</div>
+            </div>
+            <div class="kpi-box highlight">
+              <div class="kpi-box-label">実質利回り(NOI)</div>
+              <div class="kpi-box-val text-pos" id="bNetYield">0.0%</div>
+            </div>
+          </div>
+          <div class="info-box info-teal">
+            年間NOI（純収益）：<strong id="bAnnualNoi">0 万円</strong><br>
+            <span class="text-muted">※県外富裕層・投資家が沖縄民泊を購入検討する目安は、実質利回り（NOI）で7〜10%以上、または節税メリット込みでの回収年数が重視されます。</span>
+          </div>
+        </div>
+
+        <!-- 中小企業ターゲット向け 減価償却・節税メリット -->
+        <div class="card">
+          <div class="card-title">
+            <span>中小企業買主向け：減価償却・節税メリット</span>
+            <span class="card-subtitle">出口セールス用</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="field-label" for="depYears">建物償却年数（中古簡便法等）</label>
+              <select id="depYears">
+                <option value="4">築古木造（4年償却・定番）</option>
+                <option value="5">築古軽量鉄骨（5年償却）</option>
+                <option value="9">築古RC造（9年償却）</option>
+                <option value="15">中古RC造（15年償却）</option>
+                <option value="22">新築木造（22年償却）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="buyerTaxRate">買主法人の実効税率</label>
+              <div class="input-wrap has-unit">
+                <input type="number" id="buyerTaxRate" inputmode="decimal" min="15" max="45" value="30">
+                <span class="input-unit">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-box info-ocean">
+            <div>買主の建物取得価格（建物比率 <span id="bDepRatioDisp">35</span>% 適用）：<strong id="bDepBuildingPrice">0 万円</strong></div>
+            <div class="mt-2">年間 減価償却費：<strong id="bAnnualDep" style="font-size:16px;">0 万円 / 年</strong></div>
+            <div class="mt-2">年間 節税効果（キャッシュ流出防止額）：<strong id="bAnnualTaxSave" style="font-size:18px; color:var(--teal-600);">0 万円 / 年</strong></div>
+            <div class="mt-2">償却期間トータル節税見込み：<strong id="bTotalTaxSave">0 万円</strong></div>
+          </div>
+
+          <div class="info-box info-slate">
+            <strong>提案ポイント：</strong> 利益が出ている県外中小企業にとって、「年間NOI <span id="bPitchNoi">0</span>万円 ＋ 年間節税効果 <span id="bPitchSave">0</span>万円 ＝ 初年度キャッシュフロー改善 <strong id="bPitchTotal">0 万円</strong>」という切り口は強力な購入動機になります。
+          </div>
+        </div>
+      </div>
+
+      <!-- 3軸ストレステスト -->
+      <div class="card mt-3">
+        <div class="card-title">
+          <span>3軸ストレステスト（金利上昇・建築費高騰・売却下落）</span>
+          <span class="card-subtitle">法人手残りベース</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>シナリオ</th>
+                <th>変動条件</th>
+                <th class="num">税引前利益</th>
+                <th class="num">法人手残り</th>
+                <th class="num">自己資金ROI</th>
+                <th>判定</th>
+              </tr>
+            </thead>
+            <tbody id="stressTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 5: 保存・比較
+         ====================================================================== -->
+    <section id="tab5" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>検討案件の保存・横並び比較</span>
+          <span class="card-subtitle">ブラウザ内保存 (localStorage)</span>
+        </div>
+
+        <div class="action-bar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary btn-teal" onclick="saveCurrentCase()">現在の試算を保存する</button>
+            <button type="button" class="btn-outline" onclick="exportCSV()">比較一覧をCSV出力</button>
+          </div>
+          <div class="text-muted">※保存データはこの端末のブラウザに記録されます</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>案件名</th>
+                <th>市町村</th>
+                <th>仕入区分</th>
+                <th class="num">仕入額</th>
+                <th class="num">総原価</th>
+                <th class="num">想定売却額</th>
+                <th class="num">法人手残り</th>
+                <th class="num">自己資金ROI</th>
+                <th class="num">買主実質利回り</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="savedListBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="disclaimer-footer">
+    <strong>【計算の前提と免責事項】</strong><br>
+    本ツールは沖縄県内の不動産仕入れ・再販・民泊投資の初期検討を目的とした<strong>概算シミュレーター</strong>です。<br>
+    ・不動産取得税・登録免許税は固定資産税評価額を時価の70%と仮定して算出しています（土地軽減税率1.5%、建物は住宅3%／非住宅4%を適用）。<br>
+    ・消費税は安全側の概算として、仲介手数料・工事費・競売の残置物撤去/代行費を課税仕入とし、滞納管理費やその他売却諸費用（登記・印紙等を含むため）は控除対象外としています。<br>
+    ・市町村の坪単価・上昇率は目安の参考値です。実際の取引価格・公示地価・最終的な税額および旅館業・民泊新法の許認可要件は、必ず税理士・司法書士・行政書士・金融機関等の専門家にご確認ください。
+  </footer>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       アプリケーションロジック（Vanilla JS・完全オフライン対応）
+       ======================================================================== -->
+  <script>
+    'use strict';
+
+    /* ------------------------------------------------------------------------
+       1. 沖縄県主要12市町村マスタデータ（参考目安値・上書き入力可）
+       ------------------------------------------------------------------------ */
+    const OKINAWA_AREAS = [
+      { id: 'naha',           name: '那覇市',   unitPrice: 109, growth: 6.0,  note: '県内最高単価・出口流動性が最も高い。商業・近隣商業地域が王道。住居系地域では民泊新法の上乗せ条例（平日制限等）や那覇市旅館業法施行条例（周辺住民への事前説明・フロント要件等）を要確認。' },
+      { id: 'urasoe',         name: '浦添市',   unitPrice: 60,  growth: 5.5,  note: '那覇隣接で実需・収益ともに底堅い。西海岸開発やパルコシティ周辺を中心に地価上昇が継続。' },
+      { id: 'chatan',         name: '北谷町',   unitPrice: 68,  growth: 9.2,  note: '外国人・県外富裕層・インバウンド需要が非常に強い人気エリア。アメリカンビレッジ・宮城海岸周辺は高ADRが期待できる。' },
+      { id: 'ginowan',        name: '宜野湾市', unitPrice: 50,  growth: 8.9,  note: '那覇と北谷の中間でアクセス良好。西海岸エリアを中心にホテル・投資用物件の需要が高い。' },
+      { id: 'kitanakagusuku', name: '北中城村', unitPrice: 35,  growth: 8.8,  note: 'ライカム周辺の開発効果で上昇率が高い。高台のオーシャンビュー戸建は富裕層別荘・民泊向けで人気。' },
+      { id: 'okinawa',        name: '沖縄市',   unitPrice: 32,  growth: 6.8,  note: '中部エリアの中心で仕入れ価格を抑えやすい。沖縄アリーナ周辺のイベント需要を取り込む民泊戦略が有効。' },
+      { id: 'yomitan',        name: '読谷村',   unitPrice: 28,  growth: 8.5,  note: '西海岸リゾートエリア。静かな環境を好む欧米系・富裕層向け一棟貸しヴィラの需要が高い。' },
+      { id: 'onna',           name: '恩納村',   unitPrice: 26,  growth: 9.8,  note: '沖縄屈指のリゾートベルト。都市計画区域外のエリアも多く、旅館業許可が取りやすい物件が見つかりやすい。' },
+      { id: 'nago',           name: '名護市',   unitPrice: 22,  growth: 7.9,  note: '北部拠点都市。北部大型テーマパーク周辺の開発・宿泊需要の波及が続く注目エリア。' },
+      { id: 'motobu',         name: '本部町',   unitPrice: 14,  growth: 15.6, note: '美ら海水族館・北部観光需要で上昇トレンドが強い。築古物件や土地仕入れからの一棟貸し・法人節税案件に好適。' },
+      { id: 'miyako',         name: '宮古島市', unitPrice: 18,  growth: 12.3, note: 'リゾート需要が強く高ADRが狙える反面、離島の建築単価高騰・職人不足リスクを大きめに見積もる必要あり。' },
+      { id: 'ishigaki',       name: '石垣市',   unitPrice: 24,  growth: 9.5,  note: '八重山観光の玄関口でインバウンド需要が強い。市街地周辺は地価高騰、郊外ヴィラは上下水道・建築費の確認が必須。' }
+    ];
+
+    /* ------------------------------------------------------------------------
+       2. サンプル案件プリセット（3パターン）
+       ------------------------------------------------------------------------ */
+    const PRESETS = {
+      chatan: {
+        projectName: '北谷町宮城 築古RC戸建（通常仕入・民泊再販）',
+        municipality: 'chatan',
+        landTsubo: 48,
+        customUnitPrice: 68,
+        purchaseMode: 'normal',
+        buyPrice: 3400,
+        bldgUseType: 'residential',
+        buildingRatio: 35,
+        auctionEviction: 0, auctionTrash: 0, auctionArrears: 0, auctionSupport: 0,
+        zoningType: 'type2_residential',
+        chkInspection: true, chkRoad: true, chkFire: true,
+        renoBase: 480, renoFire: 85, renoLicense: 55, renoFurniture: 130,
+        costInflation: 0,
+        loanAmount: 3000, loanRate: 2.2, holdMonths: 9, monthlyHoldCost: 4.5,
+        sellPrice: 5600, sellBrokerType: 'broker', sellOtherCost: 35,
+        selfTaxStatus: 'corp_taxable', sellerTaxStatus: 'exempt_or_auction', indivHoldType: 'short', targetMargin: 20,
+        buyerAdr: 35000, buyerOcc: 68, buyerMgmtFee: 20, buyerOtaFee: 15, buyerFixedMonthly: 13,
+        depYears: '9', buyerTaxRate: 30
+      },
+      naha_auction: {
+        projectName: '那覇市久茂地近郊 競売戸建（簡易宿所化）',
+        municipality: 'naha',
+        landTsubo: 28,
+        customUnitPrice: 109,
+        purchaseMode: 'auction',
+        buyPrice: 2450,
+        bldgUseType: 'residential',
+        buildingRatio: 30,
+        auctionEviction: 60, auctionTrash: 45, auctionArrears: 15, auctionSupport: 35,
+        zoningType: 'near_commercial',
+        chkInspection: true, chkRoad: true, chkFire: true,
+        renoBase: 550, renoFire: 110, renoLicense: 60, renoFurniture: 120,
+        costInflation: 5,
+        loanAmount: 2000, loanRate: 3.2, holdMonths: 11, monthlyHoldCost: 5.0,
+        sellPrice: 4800, sellBrokerType: 'broker', sellOtherCost: 40,
+        selfTaxStatus: 'corp_taxable', sellerTaxStatus: 'exempt_or_auction', indivHoldType: 'short', targetMargin: 22,
+        buyerAdr: 29000, buyerOcc: 72, buyerMgmtFee: 20, buyerOtaFee: 15, buyerFixedMonthly: 12,
+        depYears: '9', buyerTaxRate: 30
+      },
+      motobu_resort: {
+        projectName: '本部町 オーシャンビュー築古木造（法人節税出口）',
+        municipality: 'motobu',
+        landTsubo: 85,
+        customUnitPrice: 14,
+        purchaseMode: 'normal',
+        buyPrice: 1850,
+        bldgUseType: 'residential',
+        buildingRatio: 60,
+        auctionEviction: 0, auctionTrash: 0, auctionArrears: 0, auctionSupport: 0,
+        zoningType: 'unplanned',
+        chkInspection: true, chkRoad: true, chkFire: true,
+        renoBase: 620, renoFire: 75, renoLicense: 50, renoFurniture: 180,
+        costInflation: 10,
+        loanAmount: 1800, loanRate: 2.5, holdMonths: 10, monthlyHoldCost: 3.5,
+        sellPrice: 4100, sellBrokerType: 'direct', sellOtherCost: 30,
+        selfTaxStatus: 'corp_taxable', sellerTaxStatus: 'takkengyo_special', indivHoldType: 'short', targetMargin: 20,
+        buyerAdr: 38000, buyerOcc: 58, buyerMgmtFee: 20, buyerOtaFee: 15, buyerFixedMonthly: 14,
+        depYears: '4', buyerTaxRate: 33
+      }
+    };
+
+    const STORAGE_KEY = 'okinawa_re_sim_cases_v2';
+    let currentPurchaseMode = 'normal';
+    let pendingDeleteId = null;
+
+    /* ------------------------------------------------------------------------
+       3. ユーティリティ関数（マイナス値ガード強化）
+       ------------------------------------------------------------------------ */
+    const $ = (id) => document.getElementById(id);
+
+    function numVal(id, allowNegative = false) {
+      const el = $(id);
+      if (!el) return 0;
+      const v = parseFloat(el.value);
+      if (isNaN(v)) return 0;
+      return allowNegative ? v : Math.max(0, v);
+    }
+
+    function clampNonNeg(val) {
+      const n = Number(val);
+      return isFinite(n) ? Math.max(0, n) : 0;
+    }
+
+    function fmtMan(val, decimals = 1) {
+      if (!isFinite(val)) return '0';
+      const rounded = Number(val.toFixed(decimals));
+      return rounded.toLocaleString('ja-JP', {
+        minimumFractionDigits: decimals === 0 ? 0 : (Math.abs(rounded % 1) > 0 ? decimals : 0),
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function fmtSignMan(val, decimals = 1) {
+      const s = val > 0 ? '+' : '';
+      return s + fmtMan(val, decimals);
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    /* ------------------------------------------------------------------------
+       4. 不動産・税務計算コアエンジン（純粋関数・監査修正済）
+       ------------------------------------------------------------------------ */
+    function calcBrokerageFee(priceMan) {
+      const p = clampNonNeg(priceMan);
+      if (p <= 0) return 0;
+      let base = 0;
+      if (p > 400) base = p * 0.03 + 6;
+      else if (p > 200) base = p * 0.04 + 2;
+      else base = p * 0.05;
+      return base * 1.1; // 税込
+    }
+
+    function calcStampDuty(priceMan) {
+      const p = clampNonNeg(priceMan);
+      if (p <= 0) return 0;
+      if (p <= 500) return 0.1;
+      if (p <= 1000) return 0.5;
+      if (p <= 5000) return 1.0;
+      if (p <= 10000) return 3.0;
+      return 6.0;
+    }
+
+    function runSimulation(rawState) {
+      // 全数値入力のマイナス値ガード
+      const buyPrice = clampNonNeg(rawState.buyPrice);
+      const sellPrice = clampNonNeg(rawState.sellPrice);
+      const buildingRatio = Math.min(100, clampNonNeg(rawState.buildingRatio));
+      const bRatio = buildingRatio / 100;
+      const buyLand = buyPrice * (1 - bRatio);
+      const buyBldg = buyPrice * bRatio;
+      const sellBldg = sellPrice * bRatio;
+
+      const auctionEviction = clampNonNeg(rawState.auctionEviction);
+      const auctionTrash    = clampNonNeg(rawState.auctionTrash);
+      const auctionArrears  = clampNonNeg(rawState.auctionArrears);
+      const auctionSupport  = clampNonNeg(rawState.auctionSupport);
+
+      const renoBase      = clampNonNeg(rawState.renoBase);
+      const renoFire      = clampNonNeg(rawState.renoFire);
+      const renoLicense   = clampNonNeg(rawState.renoLicense);
+      const renoFurniture = clampNonNeg(rawState.renoFurniture);
+      const costInflation = isFinite(Number(rawState.costInflation)) ? Number(rawState.costInflation) : 0;
+
+      const loanAmount      = clampNonNeg(rawState.loanAmount);
+      const loanRate        = clampNonNeg(rawState.loanRate);
+      const holdMonths      = Math.max(1, clampNonNeg(rawState.holdMonths));
+      const monthlyHoldCost = clampNonNeg(rawState.monthlyHoldCost);
+      const sellOtherCost   = clampNonNeg(rawState.sellOtherCost);
+
+      const buyerAdr          = clampNonNeg(rawState.buyerAdr);
+      const buyerOcc          = Math.min(100, clampNonNeg(rawState.buyerOcc));
+      const buyerMgmtFee      = Math.min(100, clampNonNeg(rawState.buyerMgmtFee));
+      const buyerOtaFee       = Math.min(100, clampNonNeg(rawState.buyerOtaFee));
+      const buyerFixedMonthly = clampNonNeg(rawState.buyerFixedMonthly);
+      const buyerTaxRate      = Math.min(100, clampNonNeg(rawState.buyerTaxRate));
+
+      // 1. 取得諸費用
+      const isAuction = rawState.purchaseMode === 'auction';
+      const buyBrokerFee = isAuction ? 0 : calcBrokerageFee(buyPrice);
+
+      // 登録免許税概算（評価額70%仮定：土地1.5%・建物2.0% + 司法書士報酬15万円）
+      const regTax = (buyLand * 0.7 * 0.015) + (buyBldg * 0.7 * 0.02) + (buyPrice > 0 ? 15 : 0);
+
+      // 不動産取得税概算（評価額70%仮定：土地1.5%、建物は住宅3.0% / 非住宅4.0%）
+      const bldgAcqRate = rawState.bldgUseType === 'non_residential' ? 0.04 : 0.03;
+      const acqTax = (buyLand * 0.7 * 0.015) + (buyBldg * 0.7 * bldgAcqRate);
+
+      // 印紙税（競売は売買契約書なし）
+      const buyStamp = isAuction ? 0 : calcStampDuty(buyPrice);
+      const buyFeesTotal = buyBrokerFee + regTax + acqTax + buyStamp;
+
+      // 2. 競売リスク費
+      const auctionCosts = isAuction
+        ? (auctionEviction + auctionTrash + auctionArrears + auctionSupport)
+        : 0;
+
+      // 3. 工事・許認可費（建築単価変動スライダー反映）
+      const baseRenoSum = renoBase + renoFire + renoLicense + renoFurniture;
+      const renoTotal = Math.max(0, baseRenoSum * (1 + costInflation / 100));
+
+      // 4. 融資利息・保有費
+      const loanInterest = loanAmount * (loanRate / 100) * (holdMonths / 12);
+      const holdRunning = monthlyHoldCost * holdMonths;
+      const holdTotal = loanInterest + holdRunning;
+
+      // 5. 売却諸費用
+      const sellBrokerFee = rawState.sellBrokerType === 'broker' ? calcBrokerageFee(sellPrice) : 0;
+      const sellStamp = calcStampDuty(sellPrice);
+      const sellFeesTotal = sellBrokerFee + sellOtherCost + sellStamp;
+
+      // 6. 消費税影響（概算・非課税項目を除外し安全側で算出）
+      let consumptionTaxImpact = 0;
+      let vatNote = '免税事業者のため納付消費税なし（税込経理）';
+      if (rawState.selfTaxStatus === 'corp_taxable') {
+        const outputVat = sellBldg * (10 / 110);
+        const canCreditBuyBldg = (rawState.sellerTaxStatus === 'taxable' || rawState.sellerTaxStatus === 'takkengyo_special');
+        const buyBldgVat = canCreditBuyBldg ? (buyBldg * (10 / 110)) : 0;
+
+        // 課税仕入経費のみ抽出（競売の滞納管理費・執行予納金や、売却その他諸費用内の登録免許税/印紙等の非課税項目は除外）
+        const taxableAuctionExpenses = isAuction ? (auctionTrash + auctionSupport) : 0;
+        const taxableExpenses = buyBrokerFee + taxableAuctionExpenses + renoTotal + sellBrokerFee;
+        const expenseVat = taxableExpenses * (10 / 110);
+
+        consumptionTaxImpact = outputVat - (buyBldgVat + expenseVat);
+
+        if (rawState.sellerTaxStatus === 'taxable') {
+          vatNote = '課税仕入控除あり（売却建物税 − 仕入建物・課税経費税）';
+        } else if (rawState.sellerTaxStatus === 'takkengyo_special') {
+          vatNote = '宅建業者特例適用（個人仕入でも建物仕入税額控除可）';
+        } else {
+          vatNote = '仕入先が免税/競売のため建物仕入税額控除不可（納税負担増）';
+        }
+      }
+
+      // 総原価（消費税納付影響含む）
+      const totalCostBeforeVat = buyPrice + buyFeesTotal + auctionCosts + renoTotal + holdTotal + sellFeesTotal;
+      const totalCost = totalCostBeforeVat + consumptionTaxImpact;
+
+      // 税引前利益
+      const preTaxProfit = sellPrice - totalCost;
+      const preTaxMargin = sellPrice > 0 ? (preTaxProfit / sellPrice) * 100 : 0;
+
+      // 必要自己資金目安（売却時精算の売却諸費用・納付消費税を除く投下キャッシュ - 融資額）
+      const cashNeededGross = buyPrice + buyFeesTotal + auctionCosts + renoTotal + holdTotal;
+      const ownCash = Math.max(0, cashNeededGross - loanAmount);
+
+      // 7. 法人税計算（中小法人段階税率：800万円以下23%、800万円超33%）
+      let corpTax = 0;
+      if (preTaxProfit > 0) {
+        if (preTaxProfit <= 800) {
+          corpTax = preTaxProfit * 0.23;
+        } else {
+          corpTax = 800 * 0.23 + (preTaxProfit - 800) * 0.33;
+        }
+      }
+      const corpNet = preTaxProfit - corpTax;
+      const corpRoi = ownCash > 0 ? (corpNet / ownCash) * 100 : (corpNet > 0 ? 999 : 0);
+      const corpTotalRoi = totalCost > 0 ? (corpNet / totalCost) * 100 : 0;
+
+      // 8. 個人税金計算（短期39.63% / 長期20.315%）
+      const indivPreTax = (rawState.selfTaxStatus === 'corp_taxable')
+        ? (sellPrice - totalCostBeforeVat) // 個人免税比較用
+        : preTaxProfit;
+      const indivRate = rawState.indivHoldType === 'short' ? 0.3963 : 0.20315;
+      const indivTax = indivPreTax > 0 ? indivPreTax * indivRate : 0;
+      const indivNet = indivPreTax - indivTax;
+      const indivRoi = ownCash > 0 ? (indivNet / ownCash) * 100 : (indivNet > 0 ? 999 : 0);
+      const indivTotalRoi = totalCostBeforeVat > 0 ? (indivNet / totalCostBeforeVat) * 100 : 0;
+
+      // 9. 買主目線（民泊収支・減価償却）
+      const annualNights = 365 * (buyerOcc / 100);
+      const annualRevMan = (buyerAdr * annualNights) / 10000;
+      const annualVarCostMan = annualRevMan * ((buyerMgmtFee + buyerOtaFee) / 100);
+      const annualFixedCostMan = buyerFixedMonthly * 12;
+      const annualCostMan = annualVarCostMan + annualFixedCostMan;
+      const annualNoiMan = annualRevMan - annualCostMan;
+      const grossYield = sellPrice > 0 ? (annualRevMan / sellPrice) * 100 : 0;
+      const netYield = sellPrice > 0 ? (annualNoiMan / sellPrice) * 100 : 0;
+
+      const depYears = Math.max(1, parseInt(rawState.depYears, 10) || 4);
+      const annualDepMan = sellBldg / depYears;
+      const annualTaxSaveMan = annualDepMan * (buyerTaxRate / 100);
+      const totalTaxSaveMan = annualTaxSaveMan * depYears;
+
+      return {
+        buyPrice, sellPrice, buyLand, buyBldg, sellBldg,
+        buyBrokerFee, regTax, acqTax, bldgAcqRate, buyStamp, buyFeesTotal,
+        auctionCosts, renoTotal, loanInterest, holdRunning, holdTotal,
+        sellBrokerFee, sellStamp, sellFeesTotal,
+        consumptionTaxImpact, vatNote,
+        totalCostBeforeVat, totalCost, preTaxProfit, preTaxMargin,
+        ownCash,
+        corpTax, corpNet, corpRoi, corpTotalRoi,
+        indivPreTax, indivTax, indivNet, indivRoi, indivTotalRoi, indivRate,
+        annualNights, annualRevMan, annualCostMan, annualNoiMan, grossYield, netYield,
+        depYears, annualDepMan, annualTaxSaveMan, totalTaxSaveMan
+      };
+    }
+
+    /* 目標粗利率を確保するための逆算仕入上限価格（LTV比率を維持して融資額・利息も連動） */
+    function calcMaxBuyPrice(state) {
+      const sellPrice = clampNonNeg(state.sellPrice);
+      const targetMargin = clampNonNeg(state.targetMargin);
+      const targetProfit = sellPrice * (targetMargin / 100);
+
+      // 現在のLTV比率を保持（仕入額0の場合は融資比率0とする）
+      const currentLtv = state.buyPrice > 0 ? Math.max(0, state.loanAmount / state.buyPrice) : 0;
+
+      const zeroTest = runSimulation({ ...state, buyPrice: 0, loanAmount: 0 });
+      if (zeroTest.preTaxProfit < targetProfit) return 0;
+
+      let low = 0;
+      let high = sellPrice;
+      for (let i = 0; i < 32; i++) {
+        const mid = (low + high) / 2;
+        const res = runSimulation({
+          ...state,
+          buyPrice: mid,
+          loanAmount: mid * currentLtv
+        });
+        if (res.preTaxProfit >= targetProfit) {
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+      return Math.floor(low);
+    }
+
+    /* ------------------------------------------------------------------------
+       5. 現在の入力状態をオブジェクトで取得・反映
+       ------------------------------------------------------------------------ */
+    function getFormState() {
+      return {
+        projectName: $('projectName').value.trim() || '無題の沖縄物件',
+        municipality: $('municipality').value,
+        landTsubo: numVal('landTsubo'),
+        customUnitPrice: numVal('customUnitPrice'),
+        purchaseMode: currentPurchaseMode,
+        buyPrice: numVal('buyPrice'),
+        bldgUseType: $('bldgUseType').value,
+        buildingRatio: numVal('buildingRatio'),
+        auctionEviction: numVal('auctionEviction'),
+        auctionTrash: numVal('auctionTrash'),
+        auctionArrears: numVal('auctionArrears'),
+        auctionSupport: numVal('auctionSupport'),
+        zoningType: $('zoningType').value,
+        chkInspection: $('chkInspection').checked,
+        chkRoad: $('chkRoad').checked,
+        chkFire: $('chkFire').checked,
+        renoBase: numVal('renoBase'),
+        renoFire: numVal('renoFire'),
+        renoLicense: numVal('renoLicense'),
+        renoFurniture: numVal('renoFurniture'),
+        costInflation: numVal('costInflation', true),
+        loanAmount: numVal('loanAmount'),
+        loanRate: numVal('loanRate'),
+        holdMonths: numVal('holdMonths'),
+        monthlyHoldCost: numVal('monthlyHoldCost'),
+        sellPrice: numVal('sellPrice'),
+        sellBrokerType: $('sellBrokerType').value,
+        sellOtherCost: numVal('sellOtherCost'),
+        selfTaxStatus: $('selfTaxStatus').value,
+        sellerTaxStatus: $('sellerTaxStatus').value,
+        indivHoldType: $('indivHoldType').value,
+        targetMargin: numVal('targetMargin'),
+        buyerAdr: numVal('buyerAdr'),
+        buyerOcc: numVal('buyerOcc'),
+        buyerMgmtFee: numVal('buyerMgmtFee'),
+        buyerOtaFee: numVal('buyerOtaFee'),
+        buyerFixedMonthly: numVal('buyerFixedMonthly'),
+        depYears: $('depYears').value,
+        buyerTaxRate: numVal('buyerTaxRate')
+      };
+    }
+
+    function applyFormState(data) {
+      $('projectName').value = data.projectName || '';
+      const muni = data.municipality || 'chatan';
+      $('municipality').value = muni;
+      const area = OKINAWA_AREAS.find(a => a.id === muni) || OKINAWA_AREAS[0];
+      $('landTsubo').value = data.landTsubo ?? 50;
+      $('customUnitPrice').value = data.customUnitPrice ?? area.unitPrice;
+      setPurchaseMode(data.purchaseMode || 'normal', true);
+      $('buyPrice').value = data.buyPrice ?? 3000;
+      $('bldgUseType').value = data.bldgUseType || 'residential';
+      $('buildingRatio').value = data.buildingRatio ?? 35;
+      $('auctionEviction').value = data.auctionEviction ?? 50;
+      $('auctionTrash').value = data.auctionTrash ?? 40;
+      $('auctionArrears').value = data.auctionArrears ?? 0;
+      $('auctionSupport').value = data.auctionSupport ?? 30;
+      $('zoningType').value = data.zoningType || 'commercial';
+      $('chkInspection').checked = data.chkInspection !== false;
+      $('chkRoad').checked = data.chkRoad !== false;
+      $('chkFire').checked = data.chkFire !== false;
+      $('renoBase').value = data.renoBase ?? 450;
+      $('renoFire').value = data.renoFire ?? 80;
+      $('renoLicense').value = data.renoLicense ?? 50;
+      $('renoFurniture').value = data.renoFurniture ?? 120;
+      $('costInflation').value = data.costInflation ?? 0;
+      $('loanAmount').value = data.loanAmount ?? 2500;
+      $('loanRate').value = data.loanRate ?? 2.2;
+      $('holdMonths').value = data.holdMonths ?? 9;
+      $('monthlyHoldCost').value = data.monthlyHoldCost ?? 4;
+      $('sellPrice').value = data.sellPrice ?? 5000;
+      $('sellBrokerType').value = data.sellBrokerType || 'broker';
+      $('sellOtherCost').value = data.sellOtherCost ?? 35;
+      $('selfTaxStatus').value = data.selfTaxStatus || 'corp_taxable';
+      $('sellerTaxStatus').value = data.sellerTaxStatus || 'exempt_or_auction';
+      $('indivHoldType').value = data.indivHoldType || 'short';
+      $('targetMargin').value = data.targetMargin ?? 20;
+      $('buyerAdr').value = data.buyerAdr ?? 32000;
+      $('buyerOcc').value = data.buyerOcc ?? 65;
+      $('buyerMgmtFee').value = data.buyerMgmtFee ?? 20;
+      $('buyerOtaFee').value = data.buyerOtaFee ?? 15;
+      $('buyerFixedMonthly').value = data.buyerFixedMonthly ?? 12;
+      $('depYears').value = String(data.depYears || '4');
+      $('buyerTaxRate').value = data.buyerTaxRate ?? 30;
+      updateAll();
+    }
+
+    /* ------------------------------------------------------------------------
+       6. UI更新ロジック（リアルタイム再計算）
+       ------------------------------------------------------------------------ */
+    function updateAll() {
+      const state = getFormState();
+      const res = runSimulation(state);
+      const maxBuy = calcMaxBuyPrice(state);
+
+      // --- 1. エリア情報更新 ---
+      const area = OKINAWA_AREAS.find(a => a.id === state.municipality) || OKINAWA_AREAS[0];
+      $('areaRefHint').textContent = `参考目安: ${area.unitPrice} 万円/坪`;
+      $('areaGrowthRate').textContent = `+${area.growth.toFixed(1)}%`;
+      $('areaRefLandPrice').textContent = `${fmtMan(state.customUnitPrice * state.landTsubo, 0)} 万円`;
+      $('areaNoteBox').textContent = area.note;
+
+      // --- 2. 仕入・建物比率・競売表示 ---
+      $('buildingRatioVal').textContent = `${state.buildingRatio}%`;
+      $('buildingAmountHint').textContent = `土地: ${fmtMan(res.buyLand, 0)}万 / 建物: ${fmtMan(res.buyBldg, 0)}万`;
+      $('buyBrokerFeeDisp').textContent = `${fmtMan(res.buyBrokerFee, 1)} 万円`;
+      $('auctionDepositDisp').textContent = `${fmtMan(state.buyPrice * 0.2, 0)} 万円`;
+
+      // --- 3. 用途地域・旅館業適合判定 ---
+      updateZoningJudge(state);
+
+      // --- 4. 工事・融資スライダー表示 ---
+      const inflSign = state.costInflation > 0 ? '+' : (state.costInflation === 0 ? '±' : '');
+      $('costInflationVal').textContent = `${inflSign}${state.costInflation}%`;
+      $('totalRenoBadge').textContent = `合計 ${fmtMan(res.renoTotal, 0)} 万円`;
+      $('loanRateVal').textContent = `${state.loanRate.toFixed(1)}%`;
+      $('holdMonthsVal').textContent = `${state.holdMonths} ヶ月`;
+      const ltv = state.buyPrice > 0 ? Math.round((state.loanAmount / state.buyPrice) * 100) : 0;
+      $('ltvDisplay').textContent = `${ltv}%`;
+      $('ltvSlider').value = Math.min(100, Math.max(0, ltv));
+
+      // --- 5. 常時表示サマリーバー ---
+      const sumCorpEl = $('sumCorpNet');
+      sumCorpEl.textContent = `${fmtSignMan(res.corpNet, 0)} 万円`;
+      sumCorpEl.className = 'sum-val ' + (res.corpNet >= 0 ? 'positive' : 'negative');
+
+      const sumIndivEl = $('sumIndivNet');
+      sumIndivEl.textContent = `${fmtSignMan(res.indivNet, 0)} 万円`;
+      sumIndivEl.className = 'sum-val ' + (res.indivNet >= 0 ? '' : 'negative');
+
+      $('sumMaxBuyLabel').textContent = `逆算仕入上限(粗利${state.targetMargin}%)`;
+      $('sumMaxBuy').textContent = `${fmtMan(maxBuy, 0)} 万円`;
+
+      // 総合判定バッジ
+      const badge = $('sumJudgeBadge');
+      const zoningLevel = getZoningLevel(state);
+      if (res.corpNet <= 0 || zoningLevel === 'ng') {
+        badge.className = 'judge-badge judge-ng';
+        badge.textContent = zoningLevel === 'ng' ? '見送り(用途NG)' : '見送り(赤字)';
+      } else if (res.preTaxMargin >= state.targetMargin && res.netYield >= 6.5 && zoningLevel === 'ok') {
+        badge.className = 'judge-badge judge-go';
+        badge.textContent = `買い推奨 (粗利${res.preTaxMargin.toFixed(1)}%)`;
+      } else {
+        badge.className = 'judge-badge judge-caution';
+        badge.textContent = `要価格交渉 (粗利${res.preTaxMargin.toFixed(1)}%)`;
+      }
+
+      // --- 6. Tab3: 税務・収支比較 ---
+      $('targetMarginVal').textContent = `${state.targetMargin}%`;
+      $('revMarginDisp').textContent = state.targetMargin;
+      $('revMaxBuyDisp').textContent = `${fmtMan(maxBuy, 0)} 万円`;
+
+      $('cardCorpNet').textContent = `${fmtSignMan(res.corpNet, 1)} 万円`;
+      $('cardCorpNet').className = 'big-profit ' + (res.corpNet >= 0 ? 'text-pos' : 'text-neg');
+      $('cardCorpRoi').textContent = res.ownCash > 0 ? `${res.corpRoi.toFixed(1)}%` : 'フルローン';
+      $('cardCorpTotalRoi').textContent = `${res.corpTotalRoi.toFixed(1)}%`;
+      $('cardCorpTax').textContent = `${fmtMan(res.corpTax, 1)} 万円`;
+      $('cardOwnCash').textContent = `${fmtMan(res.ownCash, 0)} 万円`;
+
+      $('indivRateTag').textContent = state.indivHoldType === 'short' ? '短期譲渡 39.63%' : '長期譲渡 20.315%';
+      $('cardIndivNet').textContent = `${fmtSignMan(res.indivNet, 1)} 万円`;
+      $('cardIndivNet').className = 'big-profit ' + (res.indivNet >= 0 ? '' : 'text-neg');
+      $('cardIndivRoi').textContent = res.ownCash > 0 ? `${res.indivRoi.toFixed(1)}%` : 'フルローン';
+      $('cardIndivTotalRoi').textContent = `${res.indivTotalRoi.toFixed(1)}%`;
+      $('cardIndivTax').textContent = `${fmtMan(res.indivTax, 1)} 万円`;
+
+      const diff = res.corpNet - res.indivNet;
+      $('cardEntityDiff').textContent = `${fmtSignMan(diff, 1)} 万円`;
+      $('cardEntityDiff').className = diff >= 0 ? 'text-pos' : 'text-neg';
+
+      renderPLTable(state, res);
+
+      // --- 7. Tab4: 買主目線・ストレス ---
+      $('buyerPriceBadge').textContent = fmtMan(state.sellPrice, 0);
+      $('buyerOccVal').textContent = `${state.buyerOcc}%`;
+      $('buyerNightsHint').textContent = `年間約 ${Math.round(res.annualNights)} 泊稼働`;
+      $('bAnnualRev').textContent = `${fmtMan(res.annualRevMan, 0)} 万円`;
+      $('bAnnualCost').textContent = `${fmtMan(res.annualCostMan, 0)} 万円`;
+      $('bGrossYield').textContent = `${res.grossYield.toFixed(1)}%`;
+      $('bNetYield').textContent = `${res.netYield.toFixed(1)}%`;
+      $('bAnnualNoi').textContent = `${fmtMan(res.annualNoiMan, 1)} 万円`;
+
+      $('bDepRatioDisp').textContent = state.buildingRatio;
+      $('bDepBuildingPrice').textContent = `${fmtMan(res.sellBldg, 0)} 万円`;
+      $('bAnnualDep').textContent = `${fmtMan(res.annualDepMan, 1)} 万円 / 年`;
+      $('bAnnualTaxSave').textContent = `${fmtMan(res.annualTaxSaveMan, 1)} 万円 / 年`;
+      $('bTotalTaxSave').textContent = `${fmtMan(res.totalTaxSaveMan, 1)} 万円（${res.depYears}年間）`;
+
+      $('bPitchNoi').textContent = fmtMan(res.annualNoiMan, 0);
+      $('bPitchSave').textContent = fmtMan(res.annualTaxSaveMan, 0);
+      $('bPitchTotal').textContent = `${fmtMan(res.annualNoiMan + res.annualTaxSaveMan, 0)} 万円`;
+
+      renderStressTable(state);
+    }
+
+    function getZoningLevel(state) {
+      const z = state.zoningType;
+      if (z === 'low_residential' || z === 'mid_residential') return 'ng';
+      if (!state.chkRoad || !state.chkFire) return 'ng';
+      if (z === 'type1_residential' || !state.chkInspection || (state.municipality === 'naha' && (z === 'type2_residential' || z === 'semi_residential'))) {
+        return 'caution';
+      }
+      return 'ok';
+    }
+
+    function updateZoningJudge(state) {
+      const level = getZoningLevel(state);
+      const badge = $('zoningStatusBadge');
+      const box = $('zoningAdviceBox');
+
+      if (level === 'ok') {
+        badge.className = 'entity-tag tag-corp';
+        badge.style.background = '';
+        badge.style.color = '';
+        badge.textContent = '365日営業（簡易宿所）適合';
+        box.className = 'info-box info-teal';
+        box.innerHTML = '<strong>旅館業（簡易宿所）の取得ポテンシャル高：</strong>用途地域・接道・消防の基本要件を満たしています。建築基準法上の用途変更（200㎡超）の有無と保健所の衛生基準を現地確認してください。';
+      } else if (level === 'caution') {
+        badge.className = 'entity-tag';
+        badge.style.background = 'var(--amber-100)';
+        badge.style.color = 'var(--amber-600)';
+        badge.textContent = '条件付き注意（要詳細確認）';
+        box.className = 'info-box info-amber';
+        let reasons = [];
+        if (state.zoningType === 'type1_residential') reasons.push('第1種住居地域は床面積3,000㎡以下等の条件確認が必要');
+        if (state.municipality === 'naha') reasons.push('那覇市の住居系地域で旅館業（簡易宿所）を取得する場合、那覇市旅館業法施行条例に基づく周辺住民への事前説明やフロント設置要件等が厳格に運用されるため保健所への事前相談が必須');
+        if (!state.chkInspection) reasons.push('検査済証なしの場合、法適合調査や建築士による是正コストが追加発生');
+        box.innerHTML = `<strong>事前確認が必須です：</strong>${reasons.join('。')}。`;
+      } else {
+        badge.className = 'entity-tag';
+        badge.style.background = 'var(--rose-100)';
+        badge.style.color = 'var(--rose-600)';
+        badge.textContent = '旅館業不適合・制限リスク高';
+        box.className = 'info-box info-rose';
+        box.innerHTML = '<strong>簡易宿所の許可取得が困難な可能性大：</strong>低層/中高層住居専用地域では原則として旅館業不可（民泊新法180日制限となり、那覇市等の住居専用地域では民泊新法の上乗せ条例による平日営業制限あり）。また接道・消防要件を満たさない物件は買主の融資・出口が極端に狭まります。';
+      }
+    }
+
+    function renderPLTable(state, res) {
+      const bldgRateLabel = state.bldgUseType === 'non_residential' ? '非住宅4%' : '住宅3%';
+      const rows = [
+        { name: '想定売却価格（売上）', note: state.sellBrokerType === 'direct' ? '自社直販想定' : '仲介売却想定', val: res.sellPrice, cls: 'row-subtotal' },
+        { name: '仕入本体価格', note: state.purchaseMode === 'auction' ? '競売入札予定額' : '通常売買仕入額', val: -res.buyPrice },
+        { name: '取得諸費用（仲介・登記・取得税・印紙）', note: `仲介${fmtMan(res.buyBrokerFee,1)} / 登記${fmtMan(res.regTax,1)} / 取得税${fmtMan(res.acqTax,1)}(${bldgRateLabel})`, val: -res.buyFeesTotal },
+        { name: '競売固有リスク費用', note: state.purchaseMode === 'auction' ? '占有排除・残置物・滞納・調査費' : '対象外', val: -res.auctionCosts },
+        { name: 'バリューアップ・工事・許認可費', note: `建築単価変動 ${state.costInflation >= 0 ? '+' : ''}${state.costInflation}% 反映済`, val: -res.renoTotal },
+        { name: '融資利息・保有ランニング費', note: `利息${fmtMan(res.loanInterest,1)} / 保有費${fmtMan(res.holdRunning,1)} (${state.holdMonths}ヶ月)`, val: -res.holdTotal },
+        { name: '売却諸費用', note: `売却仲介${fmtMan(res.sellBrokerFee,1)} / その他・印紙${fmtMan(state.sellOtherCost + res.sellStamp,1)}`, val: -res.sellFeesTotal },
+        { name: '消費税影響（概算）', note: res.vatNote, val: -res.consumptionTaxImpact },
+        { name: '税引前利益（法人ベース）', note: `粗利率 ${res.preTaxMargin.toFixed(1)}%`, val: res.preTaxProfit, cls: 'row-subtotal' },
+        { name: '法人税等（概算）', note: '中小法人 800万以下23% / 超33%', val: -res.corpTax },
+        { name: '最終手残り純利益（法人）', note: `自己資金ROI ${res.ownCash > 0 ? res.corpRoi.toFixed(1) + '%' : 'フルローン'}`, val: res.corpNet, cls: 'row-total' }
+      ];
+
+      $('plTableBody').innerHTML = rows.map(r => `
+        <tr class="${r.cls || ''}">
+          <td>${r.name}</td>
+          <td class="text-muted">${r.note}</td>
+          <td class="num ${r.val < 0 ? 'text-neg' : (r.cls === 'row-total' ? 'text-pos' : '')}">${fmtSignMan(r.val, 1)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderStressTable(state) {
+      const scenarios = [
+        { name: 'ベースケース（現在設定）', desc: '現在の入力値そのまま', st: state },
+        { name: '① 金利上昇ストレス', desc: `金利 +1.0% (${(state.loanRate + 1).toFixed(1)}%)`, st: { ...state, loanRate: state.loanRate + 1.0 } },
+        { name: '② 建築単価高騰ストレス', desc: `建築費 +20% (計${state.costInflation + 20}%)`, st: { ...state, costInflation: state.costInflation + 20 } },
+        { name: '③ 売却価格下落ストレス', desc: `売却価格 ▲10% (${fmtMan(state.sellPrice * 0.9, 0)}万円)`, st: { ...state, sellPrice: state.sellPrice * 0.9 } },
+        { name: '④ 複合ワーストケース', desc: '金利+1% ＆ 建築+20% ＆ 売却▲10%', st: { ...state, loanRate: state.loanRate + 1.0, costInflation: state.costInflation + 20, sellPrice: state.sellPrice * 0.9 } }
+      ];
+
+      $('stressTableBody').innerHTML = scenarios.map(sc => {
+        const r = runSimulation(sc.st);
+        const isSafe = r.corpNet > 0;
+        const badge = isSafe
+          ? '<span class="entity-tag tag-corp">黒字維持</span>'
+          : '<span class="entity-tag" style="background:var(--rose-100);color:var(--rose-600);">赤字転落</span>';
+        return `
+          <tr>
+            <td><strong>${sc.name}</strong></td>
+            <td class="text-muted">${sc.desc}</td>
+            <td class="num ${r.preTaxProfit < 0 ? 'text-neg' : ''}">${fmtSignMan(r.preTaxProfit, 0)} 万円</td>
+            <td class="num ${r.corpNet < 0 ? 'text-neg' : 'text-pos'}"><strong>${fmtSignMan(r.corpNet, 0)} 万円</strong></td>
+            <td class="num">${r.ownCash > 0 ? r.corpRoi.toFixed(1) + '%' : '-'}</td>
+            <td>${badge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ------------------------------------------------------------------------
+       7. インタラクション制御（タブ切替・仕入モード・プリセット）
+       ------------------------------------------------------------------------ */
+    function setPurchaseMode(mode, silent = false) {
+      currentPurchaseMode = mode;
+      const isAuc = mode === 'auction';
+      $('btnModeNormal').classList.toggle('active', !isAuc);
+      $('btnModeAuction').classList.toggle('active', isAuc);
+      $('normalBuySection').classList.toggle('hidden', isAuc);
+      $('auctionBuySection').classList.toggle('hidden', !isAuc);
+      $('purchaseModeBadge').textContent = isAuc ? '競売物件' : '通常売買';
+      $('buyPriceLabel').textContent = isAuc ? '競売入札予定額' : '物件仕入価格';
+      if (!silent) updateAll();
+    }
+
+    function loadPreset(key) {
+      if (!PRESETS[key]) return;
+      applyFormState(PRESETS[key]);
+      showToast(`サンプル「${PRESETS[key].projectName}」を読み込みました`);
+    }
+
+    /* ------------------------------------------------------------------------
+       8. 保存・比較・CSV出力（localStorage）
+       ------------------------------------------------------------------------ */
+    function getSavedCases() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setSavedCases(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        showToast('ブラウザの保存容量上限により保存できませんでした');
+      }
+    }
+
+    function saveCurrentCase() {
+      const state = getFormState();
+      const res = runSimulation(state);
+      const area = OKINAWA_AREAS.find(a => a.id === state.municipality) || OKINAWA_AREAS[0];
+      const list = getSavedCases();
+
+      const record = {
+        id: 'case_' + Date.now(),
+        savedAt: new Date().toLocaleDateString('ja-JP'),
+        state,
+        summary: {
+          areaName: area.name,
+          modeName: state.purchaseMode === 'auction' ? '競売' : '通常',
+          buyPrice: state.buyPrice,
+          totalCost: res.totalCost,
+          sellPrice: state.sellPrice,
+          corpNet: res.corpNet,
+          corpRoi: res.ownCash > 0 ? res.corpRoi : null,
+          netYield: res.netYield
+        }
+      };
+
+      list.unshift(record);
+      setSavedCases(list);
+      renderSavedList();
+      showToast(`「${state.projectName}」を保存しました`);
+    }
+
+    function loadSavedCase(id) {
+      const list = getSavedCases();
+      const target = list.find(c => c.id === id);
+      if (!target) return;
+      applyFormState(target.state);
+      switchTab('tab1');
+      showToast(`「${target.state.projectName}」を読み込みました`);
+    }
+
+    function deleteSavedCase(id) {
+      if (pendingDeleteId !== id) {
+        pendingDeleteId = id;
+        renderSavedList();
+        return;
+      }
+      const list = getSavedCases().filter(c => c.id !== id);
+      pendingDeleteId = null;
+      setSavedCases(list);
+      renderSavedList();
+      showToast('保存案件を削除しました');
+    }
+
+    function renderSavedList() {
+      const list = getSavedCases();
+      $('savedCountBadge').textContent = list.length;
+
+      if (list.length === 0) {
+        $('savedListBody').innerHTML = `
+          <tr>
+            <td colspan="10" style="text-align:center; padding:24px; color:var(--slate-500);">
+              まだ保存された案件はありません。「現在の試算を保存する」ボタンで比較リストに追加できます。
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      $('savedListBody').innerHTML = list.map(c => {
+        const s = c.summary;
+        const isConfirming = pendingDeleteId === c.id;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(c.state.projectName)}</strong><div class="text-muted">${c.savedAt}</div></td>
+            <td>${escapeHtml(s.areaName)}</td>
+            <td>${s.modeName}</td>
+            <td class="num">${fmtMan(s.buyPrice, 0)}万</td>
+            <td class="num">${fmtMan(s.totalCost, 0)}万</td>
+            <td class="num">${fmtMan(s.sellPrice, 0)}万</td>
+            <td class="num ${s.corpNet >= 0 ? 'text-pos' : 'text-neg'}"><strong>${fmtSignMan(s.corpNet, 0)}万</strong></td>
+            <td class="num">${s.corpRoi !== null ? s.corpRoi.toFixed(1) + '%' : 'フルローン'}</td>
+            <td class="num">${s.netYield.toFixed(1)}%</td>
+            <td>
+              <button type="button" class="btn-sm btn-load" onclick="loadSavedCase('${c.id}')">読込</button>
+              <button type="button" class="btn-sm ${isConfirming ? 'btn-del-confirm' : 'btn-del'}" onclick="deleteSavedCase('${c.id}')">
+                ${isConfirming ? '確定削除' : '削除'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCSV() {
+      const list = getSavedCases();
+      if (list.length === 0) {
+        showToast('出力する保存案件がありません');
+        return;
+      }
+      const headers = ['案件名', '保存日', '市町村', '仕入区分', '仕入額(万円)', '総原価(万円)', '想定売却額(万円)', '法人手残り(万円)', '自己資金ROI(%)', '買主実質利回り(%)'];
+      const lines = [headers.join(',')];
+      list.forEach(c => {
+        const s = c.summary;
+        const row = [
+          `"${(c.state.projectName || '').replace(/"/g, '""')}"`,
+          c.savedAt,
+          s.areaName,
+          s.modeName,
+          Math.round(s.buyPrice),
+          Math.round(s.totalCost),
+          Math.round(s.sellPrice),
+          Math.round(s.corpNet),
+          s.corpRoi !== null ? s.corpRoi.toFixed(1) : 'FullLoan',
+          s.netYield.toFixed(1)
+        ];
+        lines.push(row.join(','));
+      });
+
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `okinawa_re_compare_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('比較一覧のCSVをダウンロードしました');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+      pendingDeleteId = null;
+      if (tabId === 'tab5') renderSavedList();
+    }
+
+    /* ------------------------------------------------------------------------
+       9. 初期化処理
+       ------------------------------------------------------------------------ */
+    function initApp() {
+      // 市町村ドロップダウン生成
+      const sel = $('municipality');
+      OKINAWA_AREAS.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = `${a.name}（目安${a.unitPrice}万/坪・+${a.growth}%）`;
+        sel.appendChild(opt);
+      });
+
+      // 市町村変更時に想定坪単価へ参考値を自動セット
+      sel.addEventListener('change', () => {
+        const area = OKINAWA_AREAS.find(a => a.id === sel.value);
+        if (area) $('customUnitPrice').value = area.unitPrice;
+        updateAll();
+      });
+
+      // タブイベント
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // LTVスライダーから融資額を逆算連動
+      $('ltvSlider').addEventListener('input', () => {
+        const bp = numVal('buyPrice');
+        const ltv = numVal('ltvSlider');
+        $('loanAmount').value = Math.round((bp * ltv) / 100);
+        updateAll();
+      });
+
+      // 全入力要素にリアルタイム再計算をバインド
+      document.querySelectorAll('input, select').forEach(el => {
+        if (el.id === 'ltvSlider' || el.id === 'municipality') return;
+        el.addEventListener('input', updateAll);
+        el.addEventListener('change', updateAll);
+      });
+
+      // 初期プリセット（北谷町）をロード
+      applyFormState(PRESETS.chatan);
+      renderSavedList();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
